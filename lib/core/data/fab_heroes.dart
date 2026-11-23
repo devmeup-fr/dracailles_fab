@@ -251,7 +251,7 @@ const Set<String> fabHeroesLivingLegendAssets = {
 
 const List<FabHero> fabHeroesAdult = [
   FabHero('Arakni 5lp3d 7hru 7h3 Cr4x', [FabHeroClass.assassin],
-      'arakni-5lp3d-7hru-7h3-cr4x.webp', 36),
+      'arakni-5lp3d-7hru-7h3-cr4x.webp', 38),
   FabHero(
       'Arakni Huntsman', [FabHeroClass.assassin], 'arakni-huntsman.webp', 40),
   FabHero('Arakni Marionette', [FabHeroClass.assassin],
