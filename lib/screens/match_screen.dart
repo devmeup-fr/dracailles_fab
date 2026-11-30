@@ -204,15 +204,19 @@ class _MatchScreenState extends State<MatchScreen>
   }
 
   void _resetGame() {
-    _players[0].life = _matchType.lifeGamePlayer;
-    _players[1].life = _matchType.lifeGamePlayer;
+    // A hero's own printed life total (when one is picked) wins over the
+    // format default, same fallback _loadSavedAppearance uses - otherwise
+    // replaying resets a hero like Arakni Sleepy (38) back to the generic
+    // Classic Constructed default (40) instead of its own total.
+    for (final player in _players) {
+      player.life = player.hero?.life ?? _matchType.lifeGamePlayer;
+    }
     _winner = null;
 
     setState(() {
       _history = [
-        HistoryEntry(
-            lifePoints: _matchType.lifeGamePlayer, player: _players[0]),
-        HistoryEntry(lifePoints: _matchType.lifeGamePlayer, player: _players[1])
+        HistoryEntry(lifePoints: _players[0].life, player: _players[0]),
+        HistoryEntry(lifePoints: _players[1].life, player: _players[1])
       ];
     });
     _persistAllLife();
