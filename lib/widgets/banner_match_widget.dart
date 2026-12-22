@@ -14,6 +14,7 @@ import 'package:fab_dracailles/widgets/devmeup_widget.dart';
 import 'package:fab_dracailles/widgets/hero_color_picker_screen.dart';
 import 'package:fab_dracailles/widgets/players_appearance_screen.dart';
 import 'package:fab_dracailles/widgets/radial_menu_widget.dart';
+import 'package:fab_dracailles/widgets/santa_hat_widget.dart';
 import 'package:flutter/material.dart';
 
 class BannerMatchWidget extends StatefulWidget {
@@ -956,33 +957,52 @@ class _BannerMatchWidgetState extends State<BannerMatchWidget> {
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: () => _openRadialMenu(inverted: false),
-      child: Container(
+      child: SizedBox(
         width: diameter,
         height: diameter,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          color: FantasyPalette.obsidianLight,
-          border: Border.all(color: FantasyPalette.gold, width: 3),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.45),
-              blurRadius: 12,
-              offset: const Offset(0, 4),
+        // Clip.none - the Santa hat below is meant to poke up past the
+        // circle's own top edge, like it's actually perched on it.
+        child: Stack(
+          clipBehavior: Clip.none,
+          children: [
+            Container(
+              width: diameter,
+              height: diameter,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: FantasyPalette.obsidianLight,
+                border: Border.all(color: FantasyPalette.gold, width: 3),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.45),
+                    blurRadius: 12,
+                    offset: const Offset(0, 4),
+                  ),
+                  BoxShadow(
+                    color: FantasyPalette.gold.withValues(alpha: 0.3),
+                    blurRadius: 16,
+                    spreadRadius: 1,
+                  ),
+                ],
+              ),
+              clipBehavior: Clip.antiAlias,
+              child: Center(
+                child: Image.asset(
+                  'assets/images/logo_dracailles_full.png',
+                  height: diameter * (hasAnyHero ? 0.98 : 0.9),
+                  fit: BoxFit.contain,
+                ),
+              ),
             ),
-            BoxShadow(
-              color: FantasyPalette.gold.withValues(alpha: 0.3),
-              blurRadius: 16,
-              spreadRadius: 1,
+            Positioned(
+              top: -diameter * 0.26,
+              left: diameter * 0.04,
+              child: Transform.rotate(
+                angle: -0.33,
+                child: SantaHatWidget(size: diameter * 0.58),
+              ),
             ),
           ],
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: Center(
-          child: Image.asset(
-            'assets/images/logo_dracailles_full.png',
-            height: diameter * (hasAnyHero ? 0.98 : 0.9),
-            fit: BoxFit.contain,
-          ),
         ),
       ),
     );

@@ -5,6 +5,7 @@ import 'package:fab_dracailles/models/game_player_model.dart';
 import 'package:fab_dracailles/theme/fantasy_theme.dart';
 import 'package:fab_dracailles/widgets/hero_art_crop.dart';
 import 'package:fab_dracailles/widgets/ornate_frame.dart';
+import 'package:fab_dracailles/widgets/snowfall_burst_widget.dart';
 import 'package:flutter/material.dart';
 
 class LifeTrackerWidget extends StatefulWidget {
@@ -37,6 +38,14 @@ class LifeTrackerWidgetState extends State<LifeTrackerWidget> {
   // this retriggers its animation each time, giving the frame a brief pulse
   // instead of a static glow, without needing an AnimationController.
   int _pulseTick = 0;
+  // Bumped only on a life LOSS, for a small festive snowfall over the tile -
+  // SnowfallBurstWidget below watches this itself (it's always present in
+  // the tree) and adds another burst whenever it changes. _snowLossAmount
+  // (how much life that particular loss was) goes along with it, so a
+  // held long-press's bigger -5 steps throw a proportionally bigger
+  // flurry than a single -1 tap.
+  int _snowTick = 0;
+  int _snowLossAmount = 1;
 
   @override
   void initState() {
@@ -48,6 +57,10 @@ class LifeTrackerWidgetState extends State<LifeTrackerWidget> {
       if (widget.gamePlayer.life + amount >= -10) {
         widget.gamePlayer.adjustLife(amount);
         _pulseTick++;
+        if (amount < 0) {
+          _snowTick++;
+          _snowLossAmount = -amount;
+        }
       }
     });
   }
@@ -484,6 +497,16 @@ class LifeTrackerWidgetState extends State<LifeTrackerWidget> {
                   ),
                 ),
               ],
+            ),
+            // Unconditional and never re-keyed - see SnowfallBurstWidget's
+            // own doc comment for why a conditionally-present, re-keyed
+            // overlay here broke an in-progress long press on the Row
+            // below it.
+            Positioned.fill(
+              child: SnowfallBurstWidget(
+                trigger: _snowTick,
+                flakeMultiplier: _snowLossAmount,
+              ),
             ),
           ],
         ),
